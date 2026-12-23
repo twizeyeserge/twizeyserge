@@ -1,0 +1,22 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: |
+          flutter create --platforms=android scalper
+          cp main.dart scalper/lib/main.dart
+          cd scalper
+          rm -rf test
+          flutter pub add http flutter_secure_storage
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application android:allowBackup="false"|' android/app/src/main/AndroidManifest.xml
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scalper-apk
+          path: scalper/build/app/outputs/flutter-apk/app-release.apk
